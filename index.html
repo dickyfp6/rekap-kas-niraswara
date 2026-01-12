@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Kas Anggota</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .main-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .main-wrapper {
+                max-width: 100%;
+            }
+
+            .info-container,
+            .input-container {
+                padding: 20px;
+                border-radius: 8px;
+            }
+
+            .info-container h1 {
+                font-size: 22px;
+            }
+
+            .info-container h2 {
+                font-size: 16px;
+            }
+
+            .expense-table {
+                font-size: 12px;
+            }
+
+            .expense-table th,
+            .expense-table td {
+                padding: 8px 10px;
+            }
+
+            .input-container h2 {
+                font-size: 18px;
+            }
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+
+        .info-container {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .input-container {
+            background: #e9ecef;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid #dee2e6;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #495057;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(73, 80, 87, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #495057;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background-color: #343a40;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.primary {
+            background-color: #28a745;
+        }
+
+        button.primary:hover {
+            background-color: #218838;
+        }
+
+        button.secondary {
+            background-color: #6c757d;
+        }
+
+        button.secondary:hover {
+            background-color: #777;
+        }
+
+        .error {
+            color: #d32f2f;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .info-box {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            animation: slideIn 0.3s ease forwards;
+            opacity: 0;
+        }
+
+        .info-row:nth-child(1) { animation-delay: 0.1s; }
+        .info-row:nth-child(2) { animation-delay: 0.2s; }
+        .info-row:nth-child(3) { animation-delay: 0.3s; }
+        .info-row:nth-child(4) { animation-delay: 0.4s; }
+        .info-row:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        .status-box {
+            padding: 20px;
+            border-radius: 4px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .status-negative {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .status-positive {
+            background-color: #f8f9fa;
+            color: #495057;
+            border: 2px solid #e9ecef;
+        }
+
+        .status-zero {
+            background-color: #f5f5f5;
+            color: #666;
+        }
+
+        .confirmation {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .not-found {
+            text-align: center;
+            color: #d32f2f;
+            margin-bottom: 20px;
+        }
+
+        .contact-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #25D366;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .contact-link:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4CAF50;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            25% { transform: translateY(-10px); }
+            50% { transform: translateY(-5px); }
+            75% { transform: translateY(-7px); }
+        }
+
+        /* Info Section */
+        .info-container h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .info-container h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            margin-top: 30px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .info-container p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 15px;
+            color: #6c757d;
+        }
+
+        .input-container h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 22px;
+        }
+
+        .expense-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .expense-table th,
+        .expense-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+
+        .expense-table th {
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .expense-table tr:last-child {
+            border-bottom: 2px solid #4CAF50;
+        }
+
+        .expense-table tr:last-child td {
+            font-weight: bold;
+        }
+
+        .expense-table td:last-child {
+            text-align: right;
+        }
+
+        .highlight {
+            background-color: #fff3cd;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+            border: 1px solid #ffe69c;
+        }
+
+        .highlight p {
+            color: #856404 !important;
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+
+        .highlight strong {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- Input Container -->
+        <div class="input-container">
+            <!-- Screen 1: Input NRP -->
+            <div id="screenInput" class="screen active">
+                <h2>🔍 Cek Status Kas Anda</h2>
+                <div class="form-group">
+                    <label for="nrpInput">Masukkan NRP:</label>
+                    <input type="text" id="nrpInput" placeholder="Contoh: 5025231086">
+                </div>
+                <button onclick="searchNRP()">Cek</button>
+                <div id="errorMessage" class="error"></div>
+                <div id="loadingMessage" class="loading">
+                    <div class="spinner" style="display: none;" id="spinner"></div>
+                    <span id="loadingText"></span>
+                </div>
+            </div>
+
+            <!-- Screen 2: Confirmation -->
+            <div id="screenConfirm" class="screen">
+                <div class="confirmation">
+                    <p>Apakah data ini benar?</p>
+                </div>
+                <div class="info-box">
+                    <div class="info-row">
+                        <span class="info-label">Nama:</span>
+                        <span id="confirmNama"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">NRP:</span>
+                        <span id="confirmNRP"></span>
+                    </div>
+                </div>
+                <button class="primary" onclick="confirmSearch()">Ya, Benar</button>
+                <button class="secondary" onclick="backToInput()">Ubah NRP</button>
+            </div>
+
+            <!-- Screen 3: Detail -->
+            <div id="screenDetail" class="screen">
+                <h2 style="text-align: center; color: #333; margin-bottom: 20px;">Detail Kas</h2>
+                <div class="info-box">
+                    <div class="info-row"><span class="info-label">NRP:</span><span id="detailNRP"></span></div>
+                    <div class="info-row"><span class="info-label">Nama:</span><span id="detailNama"></span></div>
+                    <div class="info-row"><span class="info-label">Frekuensi:</span><span id="detailFreq"></span></div>
+                    <div class="info-row"><span class="info-label">Nominal:</span><span id="detailAmount"></span></div>
+                </div>
+                <div id="statusBox" class="status-box"></div>
+                <button class="secondary" onclick="backToInput()">Kembali</button>
+            </div>
+
+            <!-- Screen 4: Not Found -->
+            <div id="screenNotFound" class="screen">
+                <div class="not-found">
+                    <h2>❌ NRP Tidak Ditemukan</h2>
+                    <p>NRP yang Anda masukkan tidak terdaftar dalam sistem.</p>
+                    <p>Silakan periksa kembali atau hubungi admin jika ada kesalahan.</p>
+                </div>
+                <button class="primary" onclick="window.open('https://wa.me/6289529721950', '_blank')">💬 Hubungi Admin via WhatsApp</button>
+                <button class="secondary" onclick="backToInput()">Coba Lagi</button>
+            </div>
+        </div>
+
+        <!-- Info Container -->
+        <div class="info-container">
+            <h1>💰 Kas Kabinet Niraswara</h1>
+            <h2>📢 Informasi Pengeluaran Kas</h2>
+            <p>Sebagai bentuk transparansi dan pertanggungjawaban menjelang <strong>LPJ-AK (Laporan Pertanggungjawaban Akhir Kepengurusan)</strong>, berikut adalah rincian pengeluaran kas kabinet yang telah direalisasikan:</p>
+            
+            <table class="expense-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Keterangan</th>
+                        <th>Nominal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>20/06/2025</td>
+                        <td>Denda Medfo (Qim - BPI)</td>
+                        <td>Rp 7.000</td>
+                    </tr>
+                    <tr>
+                        <td>26/06/2025</td>
+                        <td>Studban (Tista - Hublu)</td>
+                        <td>Rp 1.500.000</td>
+                    </tr>
+                    <tr>
+                        <td>26/06/2025</td>
+                        <td>Kekurangan Studban (Tista - Hublu)</td>
+                        <td>Rp 28.000</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2"><strong>TOTAL PENGELUARAN</strong></td>
+                        <td><strong>Rp 1.535.000</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="highlight">
+                <p><strong>⚠️ Penting:</strong> Sehubungan dengan penyelesaian administrasi LPJ-AK, anggota yang memiliki kewajiban pembayaran kas sebesar <strong>Rp 30.000</strong> diminta untuk segera menyelesaikan pembayaran.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable untuk menyimpan data
+        let dataArray = [];
+        let currentUser = null;
+
+        // Data CSV di-encode Base64 (tidak bisa diakses langsung dari URL)
+        const encodedData = 'bm8sbmFtYSxucnAsZnJlcSxhbW91bnQsY2FzaAoxLERpY2t5IEZlYnJpIFByaW1hZGhhbmksNTAyNjIyMTAzNiwxMCwxMDAwMDAsNzAwMDAKMixNb2NoYW1hZCBSaXpxaSBNdWJhcm9rLDUwMTUyMjExNjgsNSw1MDAwMCwyMDAwMAozLFNhZmEgTmFkaGlyYSBBenphaHJhLDUwMjUyMzEwODYsMTAsMTAwMDAwLDcwMDAwCjQsQmVybmFkZXR0YSBBcmNlbGluZSBXaWphciBBbmFudGEsNTAwODIzMTAyNiwwLDAsLTMwMDAwCjUsTmF0aGFuaWEgR3JhY2UgRXBpcGhhbmksNTAwMzIyMTA3MCw1LDUwMDAwLDIwMDAwCjYsTGF1cmEgQW1lbGluZGEsNTAxNTIzMTAzMyw1LDUwMDAwLDIwMDAwCjcsRXpyYSBKb2FjaGltLDUwMzEyMjEwODYsMCwwLC0zMDAwMAo4LE5haWxhIEFuaW5keWEgUHV0cmksNTA1NTIzMTAwNiwwLDAsLTMwMDAwCjksR2lvdmFuIEF1Z3VzdGEgUHV0cmEsNTAxMTIyMTAxNSwyLDIwMDAwLC0xMDAwMAoxMCxEYW5pZWwgQ2FuZHJhc2EgS3Jpc2huYSw1MDA3MjMxMDg2LDEwLDEwMDAwMCw3MDAwMAoxMSxDaHJpc3Rpbml0eSBNYXJldHRhIE1hbmFsdSw1MDE1MjMxMTY2LDEwLDEwMDAwMCw3MDAwMAoxMixaYWhyYWggSGFubmEgUnVzeWRhLDUwMDgyMzEwMTIsMywzMDAwMCwwCjEzLEZhdXphbiBKYSdmYXIgRmFobWkgWWFzc2lyLDUwMTcyMzEwMTEsMCwwLC0zMDAwMAoxNCxSYWZhZWwgRWdhIEtyaXNhZGl0eWEsNTAyNzIzMTAyNSwxMCwxMDAwMDAsNzAwMDAKMTUsQmVoIFNpdSBMaSw1MDI2MjMxMDY1LDAsMCwtMzAwMDAKMTYsUHJhdGlzdGEgQXRtYXJpbmksNTAyODIyMTA0MSwwLDAsLTMwMDAwCjE3LFRoZXJlc2EgRHdpcHV0cmkgQXJ1YW4sNTAyNTIzMTAzOSw1LDUwMDAwLDIwMDAwCjE4LFNoYWZhIEluc2FuIEthbWlsaWEgQXNoYXJpLDUwMDMyMzEwODcsMTAsMTAwMDAwLDcwMDAwCjE5LEZhdGl5YSBRb25pdGEgQXl1LDUwMzMyMzExMTQsMywzMDAwMCwwCjIwLFJvbmFsZCBBbmRyaWFubyw1MDEzMjIxMTMyLDUsNTAwMDAsMjAwMDAKMjEsTmF0aGFuIEhhc2lob2xhbiBTaWhhbG9obyw1MDE1MjMxMTE4LDAsMCwtMzAwMDAKMjIsRmlsZHphaCBLaGFpcmluYSw1MDExMjMxMDI2LDUsNTAwMDAsMjAwMDAKMjMsRWxpc2EgUGFyYW1pdGhhIFB1dHJpLDUwMDkyMzEwODEsMSwxMDAwMCwtMjAwMDAKMjQsQW1lbGlhIEVsaXNoYSBQdXRyaSBNYWhhcmFuaSBTaXBhaHV0YXIsNTAxNDIyMTEzNyw1LDUwMDAwLDIwMDAwCjI1LE1pY2hhZWwgVGFtbXUgUGFzb2xvbiw1MDA3MjIxMTUxLDUsNTAwMDAsMjAwMDAKMjYsQWx5Y2lhIFJvc2UgU2ViYXlhbmcsNTA0OTIzMTA1Niw1LDUwMDAwLDIwMDAwCjI3LFRoZW9mYW5pZSBXaWR5YSBNYXJjaGVsbGluYSw1MDAyMjMxMDk4LDEwLDEwMDAwMCw3MDAwMAoyOCxDaGFsdmluIFJlemEgRmFycmVsLDUwMjUyMjEwNTQsMSwxMDAwMCwtMjAwMDAKMjksQXp6YWhyYSBTZWthciBSYWhtYWRpbmEsNTAyNzIyMTAzNSw1LDUwMDAwLDIwMDAwCjMwLE5hZGluZSBBbWFkZWEgTWFoZXN3YXJpLDUwMDQyMzEwODEsNSw1MDAwMCwyMDAwMAozMSxSb3N3aXRhIEx1Y3kgQmUnb2FuZyw1MDE1MjMxMDEwLDUsNTAwMDAsMjAwMDAKMzIsQW5hbmRhIEhlbmRybyBOdWdyb2hvLDUwMjAyMzEwMTMsMCwwLC0zMDAwMAozMyxHdW50YXIgTWF0aGV3IFNvcml0dWEgTmFiYWJhbiw1MDA3MjMxMDcwLDksOTAwMDAsNjAwMDAKMzQsQW5kcmUgUGVybmFuZGEgSHV0YWJhcmF0LDUwMTUyMzEwMzksMSwxMDAwMCwtMjAwMDAKMzUsQWJkYWwgSGFmaWlkaCBNYWhlc2EsNTA0OTIzMTA2MSwxLDEwMDAwLC0yMDAwMAozNixEeWFoIEFqZW5nIFB1c3BpdGEgV2lqYXlhbnRpLDUwMTAyMzEwMjQsMywzMDAwMCwwCjM3LENvcmVuc2hpYSBHaW92YW5pIEFuZ2dhc3RhIExpbmdnYSw1MDEwMjIxMDc0LDIsMjAwMDAsLTEwMDAwCjM4LEthdHJpbmEgQWx5c3NhIFJvc2FsaWFuLDUwMTAyMzExOTEsMCwwLC0zMDAwMAozOSxBbnphciBEaW1hc2l1cyw1MDQ1MjMxMDE2LDAsMCwtMzAwMDAKNDAsR2FicmllbGxhIE5hdGFzaGEgU2lsYWVuLDUwMDQyMjExMDAsMCwwLC0zMDAwMAo0MSxBcnN5YSBFa2FzaGlmYSBUcmlzbmEgSGVyZHlhbnRpLDUwMTQyMzEwNjgsMTAsMTAwMDAwLDcwMDAwCjQyLEJheXUgTmlzbWFyYSBOYWdhdGFtYSw1MDI1MjMxMTUyLDAsMCwtMzAwMDAKNDMsUmV6YSBGaXJtYW4gUHJhc2V0eWEsNTAxMjIzMTAyNywxMCwxMDAwMDAsNzAwMDAKNDQsRnJlZHJpayBGZXJkaW5hbmQgTXVzZXMsNTA0OTIzMTA1NSwwLDAsLTMwMDAwCjQ1LE5hd2FsIFpha2hpcmEgUmFobWFsaWEsNTAwMzIzMTE5MCw2LDYwMDAwLDMwMDAwCjQ2LE5pcmVsZGEgU2VyYXBoaW5lIFRhbWJ1bmFuLDUwMTQyMzEwNjcsMCwwLC0zMDAwMAo0NyxNdWhhbW1hZCBOYXVmYWwgRHpha3dhbiw1MDI1MjMxMjM0LDIsMjAwMDAsLTEwMDAwCjQ4LERhbmVuZHJhIFJhbWFkaGFuLDUwMjUyMzExNjUsMCwwLC0zMDAwMAo0OSxHcmFjaWEgQXVyZWxpYSBMdW1hbmFuc2EsNTAxNTIzMTA1OCwwLDAsLTMwMDAwCjUwLFRlcmVzYSBMaW50YW5nIEJ0YXJpLDUwMjgyMzEwMTIsMiwyMDAwMCwtMTAwMDAKNTEsU3lhZmEgUHV0cmkgQXJpc2FuZGksNTAwNjIzMTA2MCwwLDAsLTMwMDAwCjUyLEF1cmVsbGlhIEZlYnJpbmEgTWFoYXJhbmksNTAxMDIzMTExMCwxMCwxMDAwMDAsNzAwMDA=';
+
+        // Load data saat halaman dibuka
+        window.addEventListener('DOMContentLoaded', loadCSVData);
+
+        // Fungsi untuk parse CSV menjadi array of objects
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            const headers = lines[0].split(',').map(h => h.trim());
+            const result = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',').map(v => v.trim());
+                const obj = {};
+                
+                headers.forEach((header, index) => {
+                    // Convert ke number jika possible
+                    const value = values[index];
+                    obj[header] = isNaN(value) ? value : parseFloat(value);
+                });
+                
+                result.push(obj);
+            }
+
+            return result;
+        }
+
+        // Fungsi untuk decode dan load data dari Base64
+        function loadCSVData() {
+            const loadingText = document.getElementById('loadingText');
+            const spinner = document.getElementById('spinner');
+            
+            spinner.style.display = 'block';
+            loadingText.textContent = 'Memuat data...';
+
+            try {
+                // Decode Base64 ke text CSV
+                const csvText = atob(encodedData);
+                
+                // Parse CSV ke array of objects
+                dataArray = parseCSV(csvText);
+                
+                spinner.style.display = 'none';
+                loadingText.textContent = '✓ Data berhasil dimuat!';
+                loadingText.classList.add('success-message');
+                setTimeout(() => {
+                    loadingText.textContent = '';
+                    loadingText.classList.remove('success-message');
+                }, 2000);
+                
+            } catch (error) {
+                spinner.style.display = 'none';
+                loadingText.textContent = '';
+                showError('Gagal memuat data.');
+                console.error('Error loading data:', error);
+            }
+        }
+
+        // Fungsi untuk mencari NRP
+        function searchNRP() {
+            const nrpInput = document.getElementById('nrpInput').value.trim();
+            
+            // Validasi input kosong
+            if (nrpInput === '') {
+                showError('NRP tidak boleh kosong!');
+                return;
+            }
+
+            // Cek apakah data sudah dimuat
+            if (dataArray.length === 0) {
+                showError('Data belum dimuat. Silakan tunggu...');
+                return;
+            }
+
+            // Cari user berdasarkan NRP (exact match, case-sensitive)
+            const user = dataArray.find(item => String(item.nrp) === nrpInput);
+
+            if (user) {
+                currentUser = user;
+                showConfirmation();
+            } else {
+                showNotFound();
+            }
+
+            // Clear error message
+            showError('');
+        }
+
+        // Fungsi untuk menampilkan error
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        // Fungsi untuk pindah ke screen confirmation
+        function showConfirmation() {
+            document.getElementById('confirmNama').textContent = currentUser.nama;
+            document.getElementById('confirmNRP').textContent = currentUser.nrp;
+            
+            switchScreen('screenConfirm');
+        }
+
+        // Fungsi untuk konfirmasi pencarian
+        function confirmSearch() {
+            showDetail();
+        }
+
+        // Fungsi untuk menampilkan detail lengkap
+        function showDetail() {
+            document.getElementById('detailNRP').textContent = currentUser.nrp;
+            document.getElementById('detailNama').textContent = currentUser.nama;
+            document.getElementById('detailFreq').textContent = currentUser.freq + ' bulan';
+            document.getElementById('detailAmount').textContent = formatRupiah(currentUser.amount);
+
+            // Tampilkan status berdasarkan nilai cash
+            const statusBox = document.getElementById('statusBox');
+            const cashValue = parseFloat(currentUser.cash);
+
+            if (cashValue < 0) {
+                statusBox.className = 'status-box status-negative';
+                statusBox.innerHTML = `💪 <strong>SEMANGAT, MASIH ADA WAKTU!</strong><br><br>KAMU MEMILIKI KEWAJIBAN MEMBAYAR SEBESAR <strong style="color: #c62828; font-size: 20px;">${formatRupiah(Math.abs(cashValue))}</strong>.<br><br>Silakan lakukan pembayaran kepada:<br><strong>BCA Digital/BLU<br>009846547038<br>a.n Laura Amelinda</strong><br><br>Lalu bukti transfernya input di form <a href="http://intip.in/LPJAKNIRASWARA" target="_blank" style="color: #c62828; font-weight: bold;">intip.in/LPJAKNIRASWARA</a><br><br><span style="font-size: 15px; font-weight: normal;">Yuk segera lunasi pembayaran kas agar LPJ-AK kamu bisa berjalan lancar. Kamu pasti bisa! 💪</span>`;
+            } else if (cashValue > 0) {
+                statusBox.className = 'status-box status-positive';
+                statusBox.innerHTML = `🎉 <strong>SELAMAT CONGRATS CIHUY!!!!</strong> 🎉<br><br>SALDO KAKAK MASIH TERSISA <strong style="color: #28a745; font-size: 20px;">${formatRupiah(cashValue)}</strong>. SILAKAN SS INI DAN INPUT DI BUKTI PEMBAYARAN FORM RSVP LPJ-AK YAA!<br><br><span style="font-size: 15px; font-weight: normal;">Eits, jangan lupa nanti setelah LPJ-AK klaim cashback kamu ke Kak Liu bendahara 2 ya. Graciass!</span>`;
+            } else {
+                statusBox.className = 'status-box status-zero';
+                statusBox.innerHTML = `Kamu tidak mendapat cashback ataupun diwajibkan membayar.<br><br>🎉 <strong style="color: #28a745;">YEY LPJ-AK NO WORRY!</strong><br><br>Gasslah LPJ-AK lewat jalur free-pass. Jangan lupa SS ini dan input di bukti pembayaran form RSVP LPJ-AK yaa!`;
+            }
+
+            switchScreen('screenDetail');
+        }
+
+        // Fungsi untuk menampilkan screen not found
+        function showNotFound() {
+            switchScreen('screenNotFound');
+        }
+
+        // Fungsi untuk kembali ke input
+        function backToInput() {
+            document.getElementById('nrpInput').value = '';
+            showError('');
+            switchScreen('screenInput');
+        }
+
+        // Fungsi untuk switch screen
+        function switchScreen(screenId) {
+            // Hide semua screen
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+
+            // Show screen yang dipilih
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Fungsi untuk format rupiah
+        function formatRupiah(number) {
+            return 'Rp ' + parseFloat(number).toLocaleString('id-ID');
+        }
+
+        // Enter key untuk submit
+        document.getElementById('nrpInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchNRP();
+            }
+        });
+    </script>
+</body>
+</html>
